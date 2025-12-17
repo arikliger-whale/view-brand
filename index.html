@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Guidelines Viewer</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, sans-serif; background: #f5f5f5; min-height: 100vh; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        h1 { margin-bottom: 20px; }
+        h2 { margin: 30px 0 15px; padding-bottom: 10px; border-bottom: 2px solid #ddd; }
+        h3 { margin: 20px 0 10px; color: #555; }
+
+        /* Drop zone */
+        .drop-zone {
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #0C70F2;
+            background: #f0f7ff;
+        }
+        .drop-zone textarea {
+            width: 100%;
+            height: 150px;
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .drop-zone button {
+            margin-top: 15px;
+            padding: 10px 30px;
+            background: #0C70F2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .drop-zone button:hover { background: #0958c3; }
+
+        /* Output sections */
+        #output { display: none; }
+        #output.visible { display: block; }
+
+        .section { background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+
+        /* Colors */
+        .colors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .color-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .color-swatch { height: 80px; }
+        .color-info { padding: 10px; }
+        .color-info strong { display: block; margin-bottom: 5px; }
+        .color-info code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 12px; }
+
+        /* Fonts */
+        .font-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .font-sample { font-size: 24px; margin: 10px 0; }
+        .font-meta { color: #666; font-size: 14px; }
+
+        /* Typography */
+        .typography-demo { margin: 15px 0; padding: 15px; background: #fafafa; border-radius: 8px; }
+
+        /* Images */
+        .images-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .image-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .image-preview {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 50% / 20px 20px;
+            padding: 20px;
+        }
+        .image-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .image-info { padding: 10px; border-top: 1px solid #ddd; }
+        .image-info strong { display: block; margin-bottom: 5px; }
+        .image-info a { font-size: 12px; word-break: break-all; color: #0C70F2; }
+
+        /* Components */
+        .component-preview { margin: 15px 0; }
+        .input-preview {
+            padding: 10px 15px;
+            font-size: 14px;
+            width: 300px;
+            max-width: 100%;
+        }
+
+        /* Metadata */
+        .metadata-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+        .metadata-item {
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .metadata-item strong { color: #333; }
+        .metadata-item span { color: #666; word-break: break-word; }
+
+        /* Description */
+        .description-box {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+        .tone-badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-top: 15px;
+        }
+
+        /* Spacing */
+        .spacing-demo {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .spacing-item {
+            text-align: center;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .spacing-visual {
+            width: 50px;
+            height: 50px;
+            background: #0C70F2;
+            margin: 10px auto;
+        }
+
+        .back-btn {
+            margin-bottom: 20px;
+            padding: 8px 20px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .back-btn:hover { background: #444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="input-section">
+            <h1>Brand Guidelines Viewer</h1>
+            <div class="drop-zone" id="dropZone">
+                <p>Drop JSON file here or paste JSON below</p>
+                <textarea id="jsonInput" placeholder="Paste your brand guidelines JSON here..."></textarea>
+                <br>
+                <button onclick="parseJSON()">Render Brand</button>
+            </div>
+        </div>
+
+        <div id="output">
+            <button class="back-btn" onclick="showInput()">Back to Input</button>
+            <h1 id="brandTitle">Brand Guidelines</h1>
+
+            <!-- Colors -->
+            <div class="section" id="colorsSection">
+                <h2>Colors</h2>
+                <div class="colors-grid" id="colorsGrid"></div>
+            </div>
+
+            <!-- Fonts -->
+            <div class="section" id="fontsSection">
+                <h2>Fonts</h2>
+                <div id="fontsList"></div>
+            </div>
+
+            <!-- Typography -->
+            <div class="section" id="typographySection">
+                <h2>Typography</h2>
+                <div id="typographyDemo"></div>
+            </div>
+
+            <!-- Images -->
+            <div class="section" id="imagesSection">
+                <h2>Images</h2>
+                <div class="images-grid" id="imagesGrid"></div>
+            </div>
+
+            <!-- Components -->
+            <div class="section" id="componentsSection">
+                <h2>Components</h2>
+                <div id="componentsList"></div>
+            </div>
+
+            <!-- Spacing -->
+            <div class="section" id="spacingSection">
+                <h2>Spacing</h2>
+                <div class="spacing-demo" id="spacingDemo"></div>
+            </div>
+
+            <!-- Description -->
+            <div class="section" id="descriptionSection">
+                <h2>Brand Description</h2>
+                <div id="descriptionContent"></div>
+            </div>
+
+            <!-- Metadata -->
+            <div class="section" id="metadataSection">
+                <h2>Metadata</h2>
+                <div class="metadata-grid" id="metadataGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const jsonInput = document.getElementById('jsonInput');
+
+        // Drag and drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    jsonInput.value = e.target.result;
+                    parseJSON();
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        function showInput() {
+            document.getElementById('input-section').style.display = 'block';
+            document.getElementById('output').classList.remove('visible');
+        }
+
+        function parseJSON() {
+            try {
+                const data = JSON.parse(jsonInput.value);
+                renderBrand(data);
+                document.getElementById('input-section').style.display = 'none';
+                document.getElementById('output').classList.add('visible');
+            } catch (e) {
+                alert('Invalid JSON: ' + e.message);
+            }
+        }
+
+        function renderBrand(data) {
+            const brand = data.brandGuidelines || data;
+            const branding = brand.branding || {};
+            const metadata = brand.metadata || {};
+            const json = brand.json || {};
+
+            // Title
+            document.getElementById('brandTitle').textContent =
+                metadata.title || metadata.ogTitle || 'Brand Guidelines';
+
+            // Colors
+            const colors = branding.colors || {};
+            const colorsGrid = document.getElementById('colorsGrid');
+            colorsGrid.innerHTML = '';
+
+            for (const [name, value] of Object.entries(colors)) {
+                const card = document.createElement('div');
+                card.className = 'color-card';
+                card.innerHTML = `
+                    <div class="color-swatch" style="background: ${value}"></div>
+                    <div class="color-info">
+                        <strong>${name}</strong>
+                        <code>${value}</code>
+                    </div>
+                `;
+                colorsGrid.appendChild(card);
+            }
+
+            document.getElementById('colorsSection').style.display =
+                Object.keys(colors).length ? 'block' : 'none';
+
+            // Fonts
+            const fonts = branding.fonts || [];
+            const fontsList = document.getElementById('fontsList');
+            fontsList.innerHTML = '';
+
+            fonts.forEach(font => {
+                const card = document.createElement('div');
+                card.className = 'font-card';
+                card.innerHTML = `
+                    <div class="font-sample" style="font-family: '${font.family}', sans-serif">
+                        ${font.family}
+                    </div>
+                    <div class="font-meta">
+                        Family: <strong>${font.family}</strong> |
+                        Usage count: <strong>${font.count}</strong>
+                    </div>
+                    <div class="font-sample" style="font-family: '${font.family}', sans-serif; font-size: 16px; margin-top: 10px;">
+                        The quick brown fox jumps over the lazy dog. 0123456789
+                    </div>
+                `;
+                fontsList.appendChild(card);
+            });
+
+            document.getElementById('fontsSection').style.display =
+                fonts.length ? 'block' : 'none';
+
+            // Typography
+            const typography = branding.typography || {};
+            const typographyDemo = document.getElementById('typographyDemo');
+            typographyDemo.innerHTML = '';
+
+            if (typography.fontSizes) {
+                let html = '<h3>Font Sizes</h3><div class="typography-demo">';
+                for (const [name, size] of Object.entries(typography.fontSizes)) {
+                    const family = typography.fontStacks?.[name === 'body' ? 'body' : 'heading']?.join(', ') || 'sans-serif';
+                    html += `<div style="font-size: ${size}; font-family: ${family}; margin-bottom: 15px;">
+                        ${name.toUpperCase()} - ${size}
+                    </div>`;
+                }
+                html += '</div>';
+                typographyDemo.innerHTML += html;
+            }
+
+            if (typography.fontFamilies) {
+                let html = '<h3>Font Families</h3><div class="typography-demo">';
+                for (const [role, family] of Object.entries(typography.fontFamilies)) {
+                    html += `<p><strong>${role}:</strong> ${family}</p>`;
+                }
+                html += '</div>';
+                typographyDemo.innerHTML += html;
+            }
+
+            if (typography.fontStacks) {
+                let html = '<h3>Font Stacks</h3><div class="typography-demo">';
+                for (const [name, stack] of Object.entries(typography.fontStacks)) {
+                    html += `<p><strong>${name}:</strong> ${stack.join(', ')}</p>`;
+                }
+                html += '</div>';
+                typographyDemo.innerHTML += html;
+            }
+
+            document.getElementById('typographySection').style.display =
+                Object.keys(typography).length ? 'block' : 'none';
+
+            // Images
+            const images = branding.images || {};
+            const imagesGrid = document.getElementById('imagesGrid');
+            imagesGrid.innerHTML = '';
+
+            for (const [name, url] of Object.entries(images)) {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                card.innerHTML = `
+                    <div class="image-preview">
+                        <img src="${url}" alt="${name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><text y=%2250%%22 x=%2250%%22 text-anchor=%22middle%22 fill=%22%23999%22>Failed</text></svg>'">
+                    </div>
+                    <div class="image-info">
+                        <strong>${name}</strong>
+                        <a href="${url}" target="_blank">${url}</a>
+                    </div>
+                `;
+                imagesGrid.appendChild(card);
+            }
+
+            document.getElementById('imagesSection').style.display =
+                Object.keys(images).length ? 'block' : 'none';
+
+            // Components
+            const components = branding.components || {};
+            const componentsList = document.getElementById('componentsList');
+            componentsList.innerHTML = '';
+
+            if (components.input) {
+                const input = components.input;
+                let html = '<h3>Input</h3><div class="component-preview">';
+                html += `<input class="input-preview" type="text" placeholder="Sample input" style="
+                    background: ${input.background};
+                    color: ${input.textColor};
+                    border: 1px solid ${input.borderColor};
+                    border-radius: ${input.borderRadius};
+                    box-shadow: ${input.shadow};
+                ">`;
+                html += '</div>';
+                html += '<div class="metadata-grid">';
+                for (const [key, value] of Object.entries(input)) {
+                    if (typeof value === 'string') {
+                        html += `<div class="metadata-item"><strong>${key}:</strong> <span>${value}</span></div>`;
+                    }
+                }
+                html += '</div>';
+                componentsList.innerHTML += html;
+            }
+
+            document.getElementById('componentsSection').style.display =
+                Object.keys(components).length ? 'block' : 'none';
+
+            // Spacing
+            const spacing = branding.spacing || {};
+            const spacingDemo = document.getElementById('spacingDemo');
+            spacingDemo.innerHTML = '';
+
+            if (spacing.baseUnit) {
+                spacingDemo.innerHTML += `
+                    <div class="spacing-item">
+                        <strong>Base Unit</strong>
+                        <div class="spacing-visual" style="width: ${spacing.baseUnit * 10}px; height: ${spacing.baseUnit * 10}px;"></div>
+                        <code>${spacing.baseUnit}px</code>
+                    </div>
+                `;
+            }
+            if (spacing.borderRadius !== undefined) {
+                spacingDemo.innerHTML += `
+                    <div class="spacing-item">
+                        <strong>Border Radius</strong>
+                        <div class="spacing-visual" style="border-radius: ${spacing.borderRadius};"></div>
+                        <code>${spacing.borderRadius}</code>
+                    </div>
+                `;
+            }
+
+            document.getElementById('spacingSection').style.display =
+                Object.keys(spacing).length ? 'block' : 'none';
+
+            // Description
+            const descriptionContent = document.getElementById('descriptionContent');
+            descriptionContent.innerHTML = '';
+
+            if (json.description || json.toneOfVoice) {
+                let html = '';
+                if (json.description) {
+                    html += `<div class="description-box">${json.description}</div>`;
+                }
+                if (json.toneOfVoice) {
+                    html += `<div class="tone-badge">Tone: ${json.toneOfVoice}</div>`;
+                }
+                descriptionContent.innerHTML = html;
+            }
+
+            document.getElementById('descriptionSection').style.display =
+                (json.description || json.toneOfVoice) ? 'block' : 'none';
+
+            // Metadata
+            const metadataGrid = document.getElementById('metadataGrid');
+            metadataGrid.innerHTML = '';
+
+            const skipKeys = ['scrapeId', 'indexId', 'creditsUsed', 'concurrencyLimited', 'proxyUsed'];
+            for (const [key, value] of Object.entries(metadata)) {
+                if (skipKeys.includes(key)) continue;
+                const item = document.createElement('div');
+                item.className = 'metadata-item';
+                item.innerHTML = `<strong>${key}:</strong> <span>${value}</span>`;
+                metadataGrid.appendChild(item);
+            }
+
+            document.getElementById('metadataSection').style.display =
+                Object.keys(metadata).length ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
